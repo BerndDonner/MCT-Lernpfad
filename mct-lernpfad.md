@@ -317,6 +317,15 @@ value ^= mask;  //value = value ^ mask;
 </object>
 <!-- end -->
 
+<!-- begin UE:5 add -->
+<object
+  data="diagrams/right-shift-signed.svg"
+  type="image/svg+xml"
+  width="100%"
+  height="760">
+  Left Shift
+</object>
+<!-- end -->
 
 # Mikrocontroller
 
