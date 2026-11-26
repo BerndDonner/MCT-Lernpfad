@@ -358,6 +358,13 @@ value ^= mask;  //value = value ^ mask;
 <!-- begin UE:1 add -->
 ## GPIO Pins
 
+<object
+  data="diagrams/avr-gpio.svg"
+  type="image/svg+xml"
+  width="100%"
+  height="710">
+  Interaktives GPIO-Schaltbild
+</object>
 
 <!-- end -->
 

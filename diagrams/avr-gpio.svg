@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="710" viewBox="0 0 1280 710" id="gpio" role="group" aria-label="Interaktives AVR GPIO Schaltbild">
+<title>AVR GPIO – DDR, PORT und PIN</title>
+<style><![CDATA[
+@import url("diagram-theme.css");
+/* GPIO-specific geometry and interaction; colours and fonts come from the shared theme. */
+svg { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+text { pointer-events: none; }
+.gpio-component { fill: var(--diagram-card); stroke: var(--diagram-line); stroke-width: 2.5; }
+.gpio-register { rx: 5px; ry: 5px; }
+.wire, .control, .toggle, .write, .switch, .separator { fill: none; stroke: var(--diagram-line); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.control, .write { stroke-dasharray: 6 5; }
+.write { stroke-width: 1.8; }
+.toggle { stroke: var(--diagram-shift); stroke-dasharray: 5 4; stroke-width: 2; }
+.toggle-label, .gpio-marker-toggle { fill: var(--diagram-shift); }
+.separator { stroke: var(--diagram-border); stroke-width: 1.4; }
+.junction { fill: var(--diagram-line); }
+.contact { fill: var(--diagram-card); stroke: var(--diagram-line); stroke-width: 2; }
+.switch { stroke-width: 3.2; }
+.gate { font-size: 30px; font-weight: 650; }
+.regname { font-size: 19px; font-weight: 650; }
+.stored, .inputbit, .bit { font-family: "MCT JetBrains Mono", "JetBrains Mono", monospace; font-weight: 650; font-size: 21px; font-variant-numeric: tabular-nums; }
+.bit { font-size: 18px; }
+.input, .button { cursor: pointer; outline: none; }
+.input > rect, .button > rect { fill: var(--diagram-card); stroke: var(--diagram-border); stroke-width: 1.7; }
+.button text { font-size: 17px; font-weight: 650; }
+.input:not(.disabled):hover > rect, .button:not(.disabled):hover > rect, .input:not(.disabled):focus-visible > rect, .button:not(.disabled):focus-visible > rect { fill: var(--diagram-hover-bit); stroke: var(--diagram-hover-bit-border); stroke-width: 2.5; }
+.input.disabled:not(.pending), .button.disabled { opacity: .38; cursor: default; }
+.input.disabled > rect { fill: var(--diagram-card); stroke: var(--diagram-border); }
+.input.pending > rect { stroke: var(--diagram-negative); stroke-width: 3.4; }
+.active { stroke: var(--diagram-shift) !important; stroke-width: 4 !important; }
+.off { opacity: .45; }
+.danger, .gpio-danger-fill { fill: var(--diagram-negative); }
+.danger { font-weight: 650; font-size: 15px; }
+.logic1 { fill: var(--diagram-positive); }
+.logic0 { fill: var(--diagram-primary); }
+.prev-symbol { fill: var(--diagram-fg); pointer-events: none; }
+.clock-cursor { stroke: var(--diagram-negative); stroke-width: 2.5; pointer-events: none; }
+]]></style>
+<defs>
+ <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" class="marker-standard"/></marker>
+ <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" class="gpio-marker-toggle"/></marker>
+</defs>
+<g transform="translate(40 20)">
+<text class="title" x="30" y="40">AVR GPIO – ein Portbit</text>
+<g id="prev" class="button disabled" role="button" tabindex="-1" aria-disabled="true" aria-label="Vorheriger Takt"><title>Vorheriger Takt</title><rect x="453" y="13" width="40" height="40" rx="6"/><path class="prev-symbol" d="M480 23 L465 33 L480 43 Z"/></g>
+<g id="next" class="button disabled" aria-disabled="true" role="button" tabindex="0" aria-label="Next Clock"><rect x="505" y="13" width="155" height="40" rx="6"/><text x="582" y="39" text-anchor="middle">Next Clock</text></g>
+<g id="reset" class="button" role="button" tabindex="0" aria-label="Reset"><rect x="674" y="13" width="80" height="40" rx="6"/><text x="714" y="39" text-anchor="middle">Reset</text></g>
+<text x="774" y="35" class="small">CLK</text><path id="clock-wave" d="M813 40 H825 V17 H895 V40 H965" class="arrow-standard"/><line id="clock-cursor" x1="825" y1="10" x2="825" y2="47" class="clock-cursor"/><text id="clock-value" class="bit" x="979" y="35">0</text><text x="1020" y="35" class="small">Takt</text><text id="ticks" x="1070" y="35" class="bit">0</text>
+<text id="status" x="30" y="78" class="label-strong diagram-muted" aria-live="polite">Ready</text>
+<rect x="205" y="91" width="753" height="521" rx="9" class="panel"/><text x="222" y="117" class="small">ATmega328P</text><text x="98" y="303" text-anchor="middle" class="label-strong">External</text><text x="1080" y="107" text-anchor="middle" class="label-strong">CPU / Code</text>
+<!-- external and pad -->
+<g id="input-external" class="input diagram-click-bit" role="button" tabindex="0" aria-label="Externe Beschaltung ändern"><rect x="30" y="323" width="136" height="54" rx="6"/><text id="draft-external" x="98" y="356" text-anchor="middle">Floating</text></g>
+<path id="wire-ext" class="wire" d="M166 350 H244"/><circle cx="205" cy="350" r="5" class="contact"/><text x="207" y="332" text-anchor="middle" class="small">Pxₙ</text>
+<text id="actual-ext" x="184" y="377" text-anchor="middle" class="small">Z</text>
+<g id="short" visibility="hidden"><path d="M215 263 L192 300 H211 L200 325 L235 283 H215 L228 263 Z" class="gpio-danger-fill"/><text x="244" y="290" class="danger">Kurzschluss</text></g>
+<!-- Pull-up path -->
+<text x="310" y="142" text-anchor="middle" class="label-strong">VCC</text><path class="wire" d="M310 150 V160 M310 205 V220 M310 260 V350"/><rect x="297" y="160" width="26" height="45" class="gpio-component"/><text x="332" y="188" class="small">Pull-up</text>
+<circle cx="310" cy="220" r="4" class="contact"/><circle cx="310" cy="260" r="4" class="contact"/><line id="pull-switch" x1="310" y1="256" x2="333" y2="224" class="switch"/>
+<!-- AND logic, right inputs and left output -->
+<rect x="465" y="170" width="82" height="80" rx="2" class="gpio-component"/><text x="506" y="219" text-anchor="middle" class="gate">&amp;</text><circle cx="553" cy="188" r="6" class="contact"/>
+<path id="wire-ddr-gate" class="wire signal" d="M790 147 H608 V188 H559" marker-end="url(#arrow)"/><text id="bit-ddr-gate" x="583" y="178" class="bit">0</text>
+<path id="wire-port-gate" class="wire signal" d="M720 350 V232 H680 M658 232 H547" marker-end="url(#arrow)"/><text id="bit-port-gate" x="575" y="222" class="bit">0</text>
+<path id="wire-pull" class="control" d="M465 210 H418 V240 H343" marker-end="url(#arrow)"/><text id="bit-pull" x="375" y="229" class="bit">0</text>
+<!-- output path: PORT to pad, directional driver -->
+<path id="wire-pin" class="wire" d="M244 350 H450"/><circle cx="310" cy="350" r="5" class="junction"/><text id="bit-pin" x="266" y="338" class="bit">?</text>
+<circle cx="450" cy="350" r="4" class="contact"/><circle cx="530" cy="350" r="4" class="contact"/><line id="driver-switch" x1="526" y1="350" x2="466" y2="321" class="switch"/>
+<path id="driver-arrow" d="M435 350 H405" class="wire signal" marker-end="url(#arrow)"/>
+<path id="wire-port" d="M790 350 H535" class="wire signal" marker-end="url(#arrow)"/><circle cx="720" cy="350" r="4.5" class="junction"/><text id="bit-port" x="675" y="338" class="bit">0</text><text x="490" y="381" text-anchor="middle" class="small">Output Driver</text>
+<!-- DDR branch bridge over PORT->AND line (no junction) -->
+<circle cx="660" cy="147" r="4.5" class="junction"/><path id="wire-ddr-driver" class="control" d="M660 147 V220 Q678 232 660 244 V287 H490 V310" marker-end="url(#arrow)"/><text id="bit-ddr-driver" x="510" y="279" class="bit">0</text>
+<!-- input read path independent of DDR -->
+<path id="wire-sense" class="wire signal" d="M310 350 V550 H443" marker-end="url(#arrow)"/><text id="bit-sense" x="363" y="539" class="bit">?</text>
+<rect x="443" y="516" width="249" height="68" rx="5" class="gpio-component"/><text x="567" y="543" text-anchor="middle" class="label-strong">Synchronizer</text><text x="567" y="566" text-anchor="middle" class="small">0,5–1,5 Takte Verzögerung</text>
+<path id="wire-read" class="wire signal" d="M692 550 H790" marker-end="url(#arrow)"/><text id="bit-read" x="730" y="539" class="bit">?</text>
+<!-- DDR and PORT stored bits -->
+<rect x="790" y="119" width="150" height="56" rx="5" class="box gpio-register"/><text x="803" y="153" class="regname">DDRxₙ</text><text id="ddr" x="916" y="154" text-anchor="middle" class="stored">0</text>
+<rect x="790" y="322" width="150" height="56" rx="5" class="box gpio-register"/><text x="803" y="356" class="regname">PORTxₙ</text><text id="port" x="916" y="357" text-anchor="middle" class="stored">0</text>
+<!-- PIN shared address, separate write and read paths -->
+<rect x="790" y="420" width="150" height="164" rx="5" class="box gpio-register"/><text x="865" y="443" text-anchor="middle" class="regname">PINxₙ</text><path class="separator" d="M790 503 H940"/><text x="804" y="477" class="label-strong">W</text><text id="pin-write" x="916" y="477" text-anchor="middle" class="stored">–</text><text x="804" y="556" class="label-strong">R</text><text id="pin-read" x="916" y="557" text-anchor="middle" class="stored">?</text>
+<path id="wire-toggle" d="M790 470 H750 V400 H835 V378" class="toggle" marker-end="url(#arrow-orange)"/><text x="790" y="394" text-anchor="middle" class="small toggle-label">Toggle</text><text id="bit-toggle" x="731" y="445" class="bit toggle-label">–</text>
+<!-- one input per field, outside hardware -->
+<g id="input-ddr" class="input diagram-click-bit" role="button" tabindex="0" aria-label="DDR Write ändern"><rect x="1030" y="119" width="100" height="56" rx="6"/><text x="1080" y="138" text-anchor="middle" class="small">DDR Write</text><text id="draft-ddr" x="1080" y="161" text-anchor="middle" class="inputbit">0</text></g>
+<g id="input-port" class="input diagram-click-bit" role="button" tabindex="0" aria-label="PORT Write ändern"><rect x="1030" y="322" width="100" height="56" rx="6"/><text x="1080" y="341" text-anchor="middle" class="small">PORT Write</text><text id="draft-port" x="1080" y="364" text-anchor="middle" class="inputbit">0</text></g>
+<g id="input-pin" class="input diagram-click-bit" role="button" tabindex="0" aria-label="PIN Write ändern"><rect x="1030" y="442" width="100" height="56" rx="6"/><text x="1080" y="461" text-anchor="middle" class="small">PIN Write</text><text id="draft-pin" x="1080" y="484" text-anchor="middle" class="inputbit">0</text></g>
+<path id="write-ddr" d="M1030 147 H940" class="write" marker-end="url(#arrow)"/><path id="write-port" d="M1030 350 H940" class="write" marker-end="url(#arrow)"/><path id="write-pin" d="M1030 470 H940" class="write" marker-end="url(#arrow)"/>
+<!-- compact legend -->
+<path d="M32 638 H77" class="wire signal" marker-end="url(#arrow)"/><text x="88" y="643" class="small">Signalrichtung</text><path d="M245 638 H290" class="control" marker-end="url(#arrow)"/><text x="301" y="643" class="small">Steuerung</text><text x="465" y="643" class="small">? = undefiniert · Z = hochohmig · – = kein Write</text><text x="1130" y="643" text-anchor="end" class="small">PUD = 0</text>
+</g>
+<script><![CDATA[
+/* One ATmega328P GPIO bit. No DOM, timers or drawing dependencies. */
+class GPIOModel {
+  constructor() { this.reset(); }
+  reset() { this.ddr=0; this.port=0; this.external='Z'; this.latch='?'; this.pinRead='?'; this.clock=0; this.ticks=0; }
+  get pullup() { return Number(!this.ddr && this.port); }
+  get driver() { return this.ddr ? this.port : 'Z'; }
+  get conflict() { return this.ddr===1 && this.external!=='Z' && this.external!==this.port; }
+  get pin() { return this.conflict?'?':this.ddr?this.port:this.external!=='Z'?this.external:this.pullup?1:'?'; }
+  get settled() { return this.latch===this.pin && this.pinRead===this.pin; }
+  snapshot() { return {ddr:this.ddr,port:this.port,external:this.external,latch:this.latch,pinRead:this.pinRead,clock:this.clock,ticks:this.ticks,pullup:this.pullup,driver:this.driver,conflict:this.conflict,pin:this.pin,settled:this.settled}; }
+  restore(s) { for(const key of ["ddr","port","external","latch","pinRead","clock","ticks"]) this[key]=s[key]; }
+  // Each step spans rising edge through the following low phase.
+  // FF samples the old latch before a CPU write changes the GPIO.
+  rising() { this.clock=1; this.ticks++; this.pinRead=this.latch; this.latch=this.pin; }
+  write(field,value) {
+    if(this.clock!==1) throw Error('CPU write outside rising-edge phase');
+    if(!['ddr','port','pin'].includes(field)||![0,1].includes(value)) throw Error('Invalid write');
+    if(field==='pin') this.port^=value; else this[field]=value;
+    this.latch=this.pin;
+  }
+  externalChange(value) { if(![0,1,'Z'].includes(value)) throw Error('Invalid external level'); this.external=value; if(this.clock===1)this.latch=this.pin; }
+  falling() { this.latch=this.pin; this.clock=0; }
+}
+// UI transaction: at most one draft, independent of stored hardware.
+class GPIOTransaction {
+  constructor(){this.pending=null;}
+  baseline(field,model){return field==='pin'?0:model[field];}
+  cycle(field,model){
+    if(this.pending&&this.pending.field!==field)return false;
+    const base=this.baseline(field,model), old=this.pending?this.pending.value:base;
+    const value=field==='external'?(old===1?0:old===0?'Z':1):1-old;
+    this.pending=value===base?null:{field,value};return true;
+  }
+  take(){const p=this.pending;this.pending=null;return p;}
+}
+if(typeof module!=='undefined')module.exports={GPIOModel,GPIOTransaction};
+
+/* All drawing and interaction affordances; no hardware decisions. */
+class GPIOView {
+  constructor(root) { this.root=root;this.switchAnimations=new Map(); }
+  el(id){return this.root.querySelector('#'+id);}
+  text(id,v){this.el(id).textContent=String(v);}
+  cls(id,name,on){this.el(id).classList.toggle(name,!!on);}
+  attr(id,name,v){this.el(id).setAttribute(name,String(v));}
+  moveSwitch(id,x,y,instant=false){
+    const el=this.el(id), prev=this.switchAnimations.get(id);
+    if(!instant&&prev?.x===x&&prev?.y===y)return;
+    if(prev)cancelAnimationFrame(prev.frame);
+    if(instant){el.setAttribute("x2",x);el.setAttribute("y2",y);this.switchAnimations.set(id,{x,y,frame:0});return;}
+    const x0=Number(el.getAttribute('x2')),y0=Number(el.getAttribute('y2'));
+    if(x0===x&&y0===y){this.switchAnimations.set(id,{x,y,frame:0});return;}
+    const start=performance.now(), state={x,y,frame:0};this.switchAnimations.set(id,state);
+    const tick=now=>{const t=Math.min(1,(now-start)/230),f=t*t*(3-2*t);el.setAttribute('x2',x0+(x-x0)*f);el.setAttribute('y2',y0+(y-y0)*f);if(t<1)state.frame=requestAnimationFrame(tick);};state.frame=requestAnimationFrame(tick);
+  }
+  button(id,enabled){this.cls(id,'disabled',!enabled);this.attr(id,'aria-disabled',!enabled);this.attr(id,'tabindex',enabled?0:-1);}
+  bind(id,fn){const el=this.el(id);el.addEventListener('click',()=>{if(el.getAttribute('aria-disabled')!=='true')fn();});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(el.getAttribute('aria-disabled')!=='true')fn();}});}
+  value(id,v){this.text(id,v);this.cls(id,'logic1',v===1);this.cls(id,'logic0',v===0);}
+  clockProgress(p){const x=825+140*Math.max(0,Math.min(1,p));this.attr("clock-cursor","x1",x);this.attr("clock-cursor","x2",x);}
+  draw(s,{pending=null,busy=false,pulse=null,status='',active=[],visual={},canUndo=false,instant=false}={}){
+    const v={...s,...visual};
+    const extText=x=>x==='Z'?'Floating':x===0?'Low':'High';
+    for(const field of ['ddr','port','pin','external']){
+      const base=field==='pin'?0:s[field]; const draft=pending?.field===field?pending.value:base;
+      this.text('draft-'+field,field==='external'?extText(draft):draft);
+      this.cls('input-'+field,'pending',pending?.field===field);
+      this.button('input-'+field,!busy&&s.settled&&(!pending||pending.field===field));
+    }
+    this.button('next',!busy&&(!!pending||!s.settled));this.button('prev',!busy&&canUndo);this.button('reset',!busy&&s.settled&&!pending);
+    this.text('status',status||(!s.settled?'Propagating – Next Clock':pending?'Pending – Next Clock oder Änderung zurücknehmen':'Ready – einen Wert ändern'));
+    if(!busy)this.clockProgress(s.ticks===0?0:1);this.text('clock-value',s.clock);this.text('ticks',s.ticks);
+    this.value('ddr',v.ddr);this.value('port',v.port);this.value('pin-read',s.pinRead);this.value('bit-read',s.pinRead);
+    this.value('bit-ddr-gate',v.ddrGate??v.ddr);this.value('bit-ddr-driver',v.ddrDriver??v.ddr);this.value('bit-port-gate',v.portGate??v.port);this.value('bit-port',v.portSignal??v.port);
+    this.value('bit-pull',v.pullup);this.value('bit-pin',v.pin);this.value('bit-sense',v.sense??v.pin);
+    this.text('actual-ext',v.external);this.attr('short','visibility',v.conflict?'visible':'hidden');
+    this.moveSwitch('pull-switch',v.pullup?310:333,224,instant);
+    this.moveSwitch('driver-switch',v.driver==='Z'?466:454,v.driver==='Z'?321:350,instant);
+    this.cls('driver-arrow','off',v.driver==='Z');this.cls('wire-ext','off',v.external==='Z');
+    this.text('pin-write',pulse?.field==='pin'?pulse.value:'–');this.text('bit-toggle',pulse?.field==='pin'?pulse.value:'–');
+    const ids=['write-ddr','write-port','write-pin','wire-toggle','wire-ddr-gate','wire-ddr-driver','wire-port-gate','wire-port','wire-pull','wire-pin','wire-ext','wire-sense','wire-read','pull-switch','driver-switch'];
+    for(const id of ids)this.cls(id,'active',active.includes(id));
+  }
+}
+
+/* Taktweise Steuerung: a single uninterruptible animation per step. */
+class GPIOController {
+  constructor(view,{duration=2600}={}){this.view=view;this.model=new GPIOModel();this.tx=new GPIOTransaction();this.busy=false;this.duration=duration;this.history=[];
+    for(const field of ['ddr','port','pin','external'])view.bind('input-'+field,()=>this.select(field));
+    view.bind('next',()=>this.step());view.bind('prev',()=>this.undo());view.bind('reset',()=>this.reset());this.render();
+  }
+  render(extra={}){this.view.draw(this.model.snapshot(),{pending:this.tx.pending,busy:this.busy,canUndo:this.history.length>0,...extra});}
+  select(field){if(this.busy||!this.model.settled)return;const wasPending=!!this.tx.pending;if(!this.tx.cycle(field,this.model))return;if(!wasPending&&this.tx.pending){this.history=[];this.model.ticks=0;}this.render();}
+  reset(){if(this.busy||!this.model.settled||this.tx.pending)return;this.model.reset();this.tx.pending=null;this.history=[];this.render({instant:true});}
+  undo(){
+    if(this.busy||!this.history.length)return;
+    const previous=this.history.pop();this.model.restore(previous.state);
+    this.tx.pending=previous.pending?{...previous.pending}:null;
+    this.render({instant:true});
+  }
+  async step(){
+    if(this.busy||(!this.tx.pending&&this.model.settled))return;
+    this.history.push({state:this.model.snapshot(),pending:this.tx.pending?{...this.tx.pending}:null});
+    this.busy=true;
+    const command=this.tx.pending, before=this.model.snapshot(), t0=performance.now();
+    this.view.clockProgress(0);
+    let cursorFrame;const animateCursor=now=>{this.view.clockProgress((now-t0)/this.duration);if(this.busy)cursorFrame=requestAnimationFrame(animateCursor);};
+    cursorFrame=requestAnimationFrame(animateCursor);
+    const wait=async fraction=>{const ms=t0+this.duration*fraction-performance.now();if(ms>0)await new Promise(r=>setTimeout(r,ms));};
+    const show=(fraction,extra={})=>this.render({progress:fraction,status:'Clock '+this.model.ticks+' · '+(this.model.clock?'High':'Low'),...extra});
+    // Rising edge: old latch -> PIN read; CPU write takes effect at this same edge.
+    this.model.rising();
+    if(command&&command.field!=='external'){this.model.write(command.field,command.value);this.tx.take();}
+    const afterWrite=this.model.snapshot();
+    const changedRead=before.pinRead!==afterWrite.pinRead;
+    const writeActive=command&&command.field!=='external'?['write-'+command.field,...(command.field==='pin'&&command.value===1?['wire-toggle']:[])]:[];
+    const oldComb={ddrGate:before.ddr,ddrDriver:before.ddr,portGate:before.port,portSignal:before.port,pullup:before.pullup,driver:before.driver,pin:before.pin,sense:before.pin,conflict:before.conflict};
+    show(0,{pulse:command,active:[...writeActive,...(changedRead?['wire-read']:[])],visual:oldComb});
+    await wait(.10);
+    const upstream=[];if(before.ddr!==afterWrite.ddr)upstream.push('wire-ddr-gate','wire-ddr-driver');if(before.port!==afterWrite.port)upstream.push('wire-port','wire-port-gate');
+    show(.10,{pulse:command,active:[...writeActive,...upstream],visual:{pullup:before.pullup,driver:before.driver,pin:before.pin,sense:before.pin,conflict:before.conflict}});
+    await wait(.19);
+    const switches=[];if(before.pullup!==afterWrite.pullup)switches.push('wire-pull','pull-switch');if(before.driver!==afterWrite.driver)switches.push('driver-switch');
+    show(.19,{active:switches,visual:{pin:before.pin,sense:before.pin,conflict:before.conflict}});
+    await wait(.30);
+    show(.30,{active:before.pin!==afterWrite.pin?['wire-pin','wire-sense']:[],visual:{sense:before.pin}});
+    // External stimulus is asynchronous, scheduled inside high phase for this demo.
+    if(command?.field==='external'){
+      this.model.externalChange(command.value);this.tx.take();
+      show(.30,{active:['wire-ext'],visual:{pin:before.pin,sense:before.pin,conflict:before.conflict}});
+      await wait(.39);show(.39,{active:['wire-ext','wire-pin','wire-sense']});
+    }else{await wait(.39);show(.39,{active:before.pin!==afterWrite.pin?['wire-sense']:[]});}
+    await wait(.50);this.model.falling();show(.50);
+    await wait(.75);show(.75);
+    await wait(1);this.busy=false;cancelAnimationFrame(cursorFrame);this.render();
+  }
+}
+
+new GPIOController(new GPIOView(document.getElementById("gpio")));
+]]></script>
+</svg>
