@@ -354,3 +354,10 @@ value ^= mask;  //value = value ^ mask;
   height="220">
   CPU und Speicher
 </object>
+
+<!-- begin UE:1 add -->
+## GPIO Pins
+
+
+<!-- end -->
+
