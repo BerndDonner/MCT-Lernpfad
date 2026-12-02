@@ -1,6 +1,5 @@
 // MCT-Lernpfad Viewer
-// Markdown wird zentral mit markdown-it gerendert. Browser und Linux-Viewer
-// benutzen dadurch exakt dieselbe Rendering-Logik.
+// Markdown wird lokal mit markdown-it gerendert.
 // Raw HTML ist absichtlich erlaubt, damit <object> interaktive SVGs laden kann.
 
 const content = document.querySelector("#content");
@@ -841,9 +840,7 @@ zoomInButton.addEventListener("click", () => changeDocumentZoom(1));
 zoomOutButton.addEventListener("click", () => changeDocumentZoom(-1));
 zoomResetButton.addEventListener("click", () => setDocumentZoom(1));
 
-// Die native WebKitGTK-App bietet normalerweise keinen Browser-Zoom-Shortcut.
-// Im Browser werden dieselben Tastenkombinationen abgefangen, damit nur das
-// Dokument und nicht auch die Navigationsleiste vergrößert wird.
+// Nur den Dokumentinhalt vergrößern, nicht die Navigationsleiste.
 document.addEventListener("keydown", event => {
   if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey && event.key !== "+") return;
   if (event.key === "+" || event.key === "=" || event.code === "NumpadAdd") {

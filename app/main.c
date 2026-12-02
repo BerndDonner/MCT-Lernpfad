@@ -341,9 +341,10 @@ find_shell_dir(void)
     return g_canonicalize_filename(env, NULL);
 
   g_autofree gchar *cwd = g_get_current_dir();
-  g_autofree gchar *index_path = g_build_filename(cwd, "index.html", NULL);
+  g_autofree gchar *app_dir = g_build_filename(cwd, "app", NULL);
+  g_autofree gchar *index_path = g_build_filename(app_dir, "index.html", NULL);
   if (g_file_test(index_path, G_FILE_TEST_IS_REGULAR))
-    return g_strdup(cwd);
+    return g_steal_pointer(&app_dir);
 
   return NULL;
 }

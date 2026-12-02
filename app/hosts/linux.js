@@ -1,5 +1,5 @@
 // Linux/WebKitGTK host adapter.
-// viewer/main.c injects __MCT_LINUX_HOST and provides the viewerLoadText bridge.
+// app/main.c injects __MCT_LINUX_HOST and provides the viewerLoadText bridge.
 
 if (window.__MCT_LINUX_HOST &&
     window.webkit?.messageHandlers?.viewerLoadText) {

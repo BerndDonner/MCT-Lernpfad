@@ -2,11 +2,11 @@
 
 Zwei voneinander unabhängige Workflows:
 
-- `viewer-export.js`: Wie bisher **eine ausgewählte UE als ZIP** exportieren,
+- `../app/viewer-export.js`: Wie bisher **eine ausgewählte UE als ZIP** exportieren,
   gestartet über den Button im Viewer. Dieser Export kann bei interaktiven
   Diagrammen einen sichtbaren Snapshot erstellen.
 - `export-diagrams.py`: **Alle statischen SVGs** aus `../diagrams/` ohne
-  Viewer/Browser nach `diagrams/` exportieren. SVGs mit Skripten oder
+  Viewer nach `diagrams/` exportieren. SVGs mit Skripten oder
   Event-Handlern werden **nicht exportiert**. Keine Snapshots.
 
 Das Verzeichnis `export/diagrams/` ist generiert und wird von Git ignoriert.

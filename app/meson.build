@@ -18,7 +18,7 @@ endif
 
 executable(
   'mct-viewer',
-  'viewer/main.c',
+  'main.c',
   dependencies: [gtk4, webkitgtk],
   install: true,
 )
@@ -30,12 +30,8 @@ install_data(
   'viewer.js',
   'viewer-theme.js',
   'viewer.css',
+  'viewer-export.js',
   install_dir: viewer_data_dir,
-)
-
-install_data(
-  'export/viewer-export.js',
-  install_dir: join_paths(viewer_data_dir, 'export'),
 )
 
 install_data(

@@ -40,7 +40,7 @@
               set -euo pipefail
 
               repo_root="$(git rev-parse --show-toplevel)"
-              vendor_dir="$repo_root/vendor"
+              vendor_dir="$repo_root/app/vendor"
 
               mkdir -p "$vendor_dir"
               install -m 0644 \
@@ -58,7 +58,7 @@
           viewer = pkgs.stdenv.mkDerivation {
             pname = "mct-lernpfad-viewer";
             version = "0.2.0";
-            src = self;
+            src = ./app;
 
             nativeBuildInputs = with pkgs; [
               meson

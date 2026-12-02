@@ -1,23 +1,21 @@
 # MCT-Lernpfad Viewer
 
-Der Lernpfad verwendet eine gemeinsame, neutrale Viewer-Shell aus `index.html`,
-`viewer.js` und `viewer.css`. Nur der Zugriff auf die Markdown-Datei ist
-plattformabhängig:
+Der native Linux-Viewer verwendet GTK4 und WebKitGTK. Seine Software liegt
+unter `app/`: `main.c` stellt den nativen Host bereit; `index.html`,
+`viewer.js` und `viewer.css` bilden die Viewer-Shell.
+Das Markdown-Parsing übernimmt das lokal vendorte `markdown-it`.
+Viewer-spezifische Nachbearbeitung wie `IMPORTANT` und `MERKSATZ` sowie
+Syntax-Highlighting für C++-/Arduino-Codeblöcke liegen in `app/viewer.js`.
 
-- `hosts/browser.js` lädt sie im Browser über HTTP.
-- `viewer/main.c` stellt unter Linux einen nativen Host für WebKitGTK bereit.
-
-Dadurch verwenden Browser und Linux-Viewer denselben Markdown-Renderer, dieselben
-Styles und dieselben SVG-Diagramme. Das eigentliche Markdown-Parsing übernimmt
-`markdown-it`; Viewer-spezifische Nachbearbeitung wie `IMPORTANT` und `MERKSATZ`
-bleibt in `viewer.js`. C++-/Arduino-Fences (` ```cpp `, ` ```arduino ` usw.)
-erhalten dort außerdem ein kleines lokales Syntax-Highlighting ohne zusätzliche
-Browser-Abhängigkeit.
+Die Lerninhalte (`mct-lernpfad.md`, `diagrams/`, `fonts/`) bleiben im
+Repository-Root. Der Viewer lädt sie zur Laufzeit. Nix verwendet nur `app/`
+als Viewer-Quellbaum, sodass reine Inhaltsänderungen bei unveränderten
+Build-Inputs keinen neuen Viewer-Build auslösen.
 
 ## Viewer-Abhängigkeiten aktualisieren
 
 `markdown-it` wird nicht über npm installiert und nicht von einem CDN geladen.
-Die gepinnte Browser-Datei wird reproduzierbar über Nix nach `vendor/` kopiert:
+Die gepinnte JavaScript-Datei wird reproduzierbar über Nix nach `app/vendor/` kopiert:
 
 ```bash
 nix run .#update-viewer-deps
@@ -26,16 +24,15 @@ nix run .#update-viewer-deps
 Danach die erzeugten Dateien direkt zu Git hinzufügen und mit committen:
 
 ```bash
-git add vendor/markdown-it.min.js vendor/LICENSE.markdown-it
+git add app/vendor/markdown-it.min.js app/vendor/LICENSE.markdown-it
 ```
 
 Das `git add` ist auch vor einem Test mit `nix build` oder `nix run` nötig, weil
-Flakes ungetrackte Dateien nicht in `self` aufnehmen. So verwenden Browser,
-Linux-Viewer und später weitere Hosts exakt dieselbe lokale Parser-Version.
+Git-basierte Flakes ungetrackte Dateien nicht in den Quellbaum aufnehmen.
 
 ## Linux-Viewer
 
-Die Flake unterstützt zunächst nur `x86_64-linux`.
+Die Flake unterstützt `x86_64-linux` und `aarch64-linux`.
 
 Entwicklungsumgebung:
 
@@ -66,43 +63,13 @@ Viewer-Shell wird aus dem Nix-Paket geladen; Markdown und relative Ressourcen
 wie `diagrams/*.svg` werden dagegen aus dem Verzeichnis der geöffneten
 Markdown-Datei gelesen.
 
-Beim lokalen Kompilieren innerhalb von `nix develop` kann die Shell direkt aus
-dem Repo-Root verwendet werden:
+Beim lokalen Kompilieren innerhalb von `nix develop` wird die Shell aus
+`app/` geladen. Die folgenden Befehle werden im Repo-Root ausgeführt:
 
 ```bash
-meson setup build
+meson setup build app
 meson compile -C build
 ./build/mct-viewer
-```
-
-## Browser-Viewer
-
-Python bleibt absichtlich in der Development-Shell, damit die Darstellung
-jederzeit in einem normalen Browser gegengeprüft werden kann.
-
-Im Repo-Root:
-
-```bash
-./serve.sh
-```
-
-Dann öffnen:
-
-```text
-http://127.0.0.1:8765/
-```
-
-Oder als eigenes Chromium-Fenster:
-
-```bash
-chromium --app=http://127.0.0.1:8765/
-```
-
-Standardmäßig wird `mct-lernpfad.md` geladen. Ein anderes Dokument kann über
-`?doc=...` gewählt werden:
-
-```text
-http://127.0.0.1:8765/?doc=demo-interaktiv.md
 ```
 
 ## Aktuelle UE nach VS Code exportieren
@@ -131,8 +98,8 @@ von VS Code angezeigt werden (keine Viewer-Erweiterung nötig).
   weiteren externen Ressourcen sowie Dateien außerhalb des Dokumentordners
   sind nicht allgemein exportierbar und führen zu einer Fehlermeldung.
 
-Im Browser wird das ZIP heruntergeladen, unter GTK/WebKitGTK öffnet sich ein
-nativer Speicherdialog. Die UE-Exportlogik liegt in `export/viewer-export.js`.
+Unter GTK/WebKitGTK öffnet sich ein nativer Speicherdialog.
+Die UE-Exportlogik liegt in `app/viewer-export.js`.
 Für ZIP wird kein zusätzliches JavaScript-Paket benötigt; die Dateien werden
 unkomprimiert in einem standardkonformen ZIP-Archiv (STORE) gespeichert.
 
@@ -157,8 +124,8 @@ Die Diagramme werden grundsätzlich als `<object>` eingebettet:
 ```
 
 Der Viewer löst relative Bild-, Object- und Iframe-URLs gegen das Verzeichnis
-der geöffneten Markdown-Datei auf. Dadurch funktionieren dieselben Dokumente
-im Browser und im nativen Linux-Viewer.
+der geöffneten Markdown-Datei auf. Dadurch können Dokumente mit ihren lokalen Ressourcen unabhängig vom
+Installationsort des nativen Viewers geöffnet werden.
 
 ## Farben und transparente SVGs
 
@@ -181,7 +148,7 @@ Eine Zusammenfassung würde die SVGs unnötig an den Viewer koppeln.
   davon, mit welchem Theme der Export ausgelöst wurde.
 
 Für den visuellen Abnahmetest sind mindestens ein heller, ein dunkler und ein
-blauer Hintergrund relevant (Chromium sowie WebKitGTK/VS-Code-Preview).
+blauer Hintergrund relevant (WebKitGTK und VS-Code-Preview).
 
 ## Diagramm-Fonts
 
