@@ -4,6 +4,8 @@
 <!-- lesson 4: 03 – Accelerometer -->
 <!-- lesson 5: 04 – Fehlersuche -->
 <!-- lesson 6: 05 – Registerzugriff -->
+<!-- lesson 7: 06 – Zukünftig -->
+
 
 # Grundwissen
 
@@ -397,20 +399,6 @@ value ^= mask;  //value = value ^ mask;
   CPU und Speicher
 </object>
 
-<!-- begin UE:1 add -->
-## GPIO Pins
-
-<object
-  data="diagrams/avr-gpio.svg"
-  type="image/svg+xml"
-  width="100%"
-  height="710">
-  Interaktives GPIO-Schaltbild
-</object>
-
-<!-- end -->
-
-
 <!-- begin UE:6 add -->
 ## Speicheradressen und direkter Registerzugriff
 
@@ -429,4 +417,16 @@ Variable in `setup()`; ihre SRAM-Adresse ist beispielhaft.
   height="700">
   Memory Debugger
 </object>
+<!-- end -->
+
+## GPIO Pins
+
+<object
+  data="diagrams/avr-gpio.svg"
+  type="image/svg+xml"
+  width="100%"
+  height="710">
+  Interaktives GPIO-Schaltbild
+</object>
+
 <!-- end -->
