@@ -248,3 +248,17 @@ text {
 .debug-led-off { fill: var(--diagram-muted); fill-opacity: .17; stroke: var(--diagram-soft-border); }
 .debug-scope-cross { fill: none; stroke: var(--diagram-negative); stroke-width: 9px; stroke-linecap: round; pointer-events: none; }
 .debug-flow { fill: none; stroke: var(--diagram-positive); stroke-width: 3px; stroke-linecap: round; }
+
+/* Data Address Space: gray CPU registers, brown I/O, blue SRAM.
+   Reuse the theme-adjusted accent colors on any viewer background. */
+.memory-cpu { --memory-color: var(--diagram-muted); }
+.memory-io { --memory-color: var(--diagram-token-char); }
+.memory-sram { --memory-color: var(--diagram-primary); }
+.memory-region { fill: var(--memory-color); fill-opacity: .13; stroke: var(--memory-color); stroke-width: 1.4px; transform-origin: 0 0; }
+.memory-zoom-action:hover > rect, .memory-zoom-action:focus-visible > rect { fill: transparent; }
+.memory-io-link { fill: none; stroke: var(--diagram-token-char); stroke-width: 1.8px; }
+.memory-bracket { fill: none; stroke: var(--diagram-primary); stroke-width: 1.5px; }
+.memory-byte { stroke: var(--diagram-soft-border); stroke-width: 1px; }
+.memory-byte-free { fill: var(--diagram-card); }
+.memory-byte-occupied { fill: var(--diagram-muted); fill-opacity: .17; }
+.memory-byte-variable { fill: var(--diagram-primary); fill-opacity: .20; }

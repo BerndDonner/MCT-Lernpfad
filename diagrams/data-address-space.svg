@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="650" viewBox="0 0 1120 650" aria-labelledby="title desc">
+  <title id="title">CPU und Data Address Space des ATmega328P</title>
+  <desc id="desc">CPU-Register, I/O-Register und SRAM. I/O-Register und SRAM lassen sich zur Detailansicht vergrößern.</desc>
+  <style>@import url("diagram-theme.css");</style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10z" class="marker-standard"/>
+    </marker>
+  </defs>
+  <rect x="30" y="275" width="170" height="100" class="box"/>
+  <text x="115" y="319" text-anchor="middle" class="title">CPU</text>
+  <text x="115" y="347" text-anchor="middle" class="small">Read / Write</text>
+  <line x1="218" y1="325" x2="286" y2="325" class="arrow-standard" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="560" y="42" text-anchor="middle" class="title">Data Address Space</text>
+  <g id="regions">
+    <g id="cpu-region" transform="translate(0 70)">
+      <rect x="380" width="360" height="90" class="memory-region memory-cpu"/>
+      <text x="365" y="19" text-anchor="end" class="small mono">0x0000</text>
+      <text x="560" y="52" text-anchor="middle" class="section-title">CPU Registers</text>
+    </g>
+    <g id="io-region" transform="translate(0 160)">
+      <rect x="380" width="360" height="150" class="memory-region memory-io"/>
+      <text x="365" y="19" text-anchor="end" class="small mono">0x0020</text>
+      <text x="560" y="82" text-anchor="middle" class="section-title">I/O Registers</text>
+    </g>
+    <g id="sram-region" transform="translate(0 310)">
+      <rect x="380" width="360" height="290" class="memory-region memory-sram"/>
+      <text x="365" y="19" text-anchor="end" class="small mono">0x0100</text>
+      <text x="560" y="152" text-anchor="middle" class="section-title">SRAM</text>
+    </g>
+  </g>
+  <text id="last-address" x="365" y="598" text-anchor="end" class="small mono">0x08FF</text>
+  <g id="overview" class="label">
+    <text x="770" y="122">32 Bytes</text>
+    <text x="770" y="242">224 Bytes</text>
+    <text x="770" y="462">2048 Bytes</text>
+  </g>
+  <g id="io-detail" display="none">
+    <text x="560" y="170" text-anchor="middle" class="small diagram-muted">I/O (0x0020–0x005F)</text>
+    <text x="365" y="222" text-anchor="end" class="small mono">0x0025</text>
+    <rect x="380" y="198" width="360" height="36" class="diagram-surface-white"/>
+    <text x="399" y="222" class="code">00100000</text>
+    <text x="722" y="222" text-anchor="end" class="label-strong mono">PORTB</text>
+    <text x="365" y="326" text-anchor="end" class="small mono">0x002B</text>
+    <rect x="380" y="302" width="360" height="36" class="diagram-surface-white"/>
+    <text x="399" y="326" class="code">10101010</text>
+    <text x="722" y="326" text-anchor="end" class="label-strong mono">PORTD</text>
+    <text x="560" y="270" text-anchor="middle" class="label diagram-muted">⋮</text>
+    <text x="560" y="387" text-anchor="middle" class="label diagram-muted">⋮</text>
+    <path d="M740 216 H792" class="memory-io-link" marker-end="url(#arrow)"/>
+    <rect x="800" y="180" width="290" height="72" class="panel"/>
+    <circle cx="824" cy="216" r="10" class="debug-led-on"/>
+    <text x="946" y="209" text-anchor="middle" class="label-strong">Onboard-LED</text>
+    <text x="946" y="233" text-anchor="middle" class="small mono">D13 / PB5</text>
+    <path d="M740 320 H792" class="memory-io-link" marker-end="url(#arrow)"/>
+    <rect x="800" y="272" width="290" height="112" class="panel"/>
+    <text x="945" y="296" text-anchor="middle" class="label-strong">LED-Bargraph</text>
+    <g id="leds"/>
+    <line x1="380" y1="416" x2="740" y2="416" class="memory-io-link"/>
+    <text x="365" y="435" text-anchor="end" class="small mono">0x0060</text>
+    <text x="560" y="468" text-anchor="middle" class="label-strong">Extended I/O</text>
+    <text x="560" y="496" text-anchor="middle" class="small">(0x0060–0x00FF)</text>
+    <text x="945" y="408" text-anchor="middle" class="small diagram-muted">Pins als Outputs konfiguriert</text>
+  </g>
+  <g id="sram-detail" display="none">
+    <text x="560" y="190" text-anchor="middle" class="small diagram-muted">Inhalt (1 Byte)</text>
+    <g id="sram-rows"/>
+    <g class="small">
+      <path d="M750 202 h12 v48 h-12 M762 226 h12" class="memory-bracket"/>
+      <text x="783" y="221">Bereits belegt</text><text x="783" y="242" class="diagram-muted">z. B. globale Daten</text>
+      <path d="M750 254 h12 v152 h-12 M762 330 h12" class="memory-bracket"/>
+      <text x="783" y="336">Freier Bereich</text>
+      <path d="M750 410 h12 v22 h-12 M762 421 h12" class="memory-bracket"/>
+      <text x="783" y="426" class="mono">char c</text>
+      <path d="M750 436 h12 v48 h-12 M762 460 h12" class="memory-bracket"/>
+      <text x="783" y="465" class="mono">uint16_t b</text>
+      <path d="M750 488 h12 v22 h-12 M762 499 h12" class="memory-bracket"/>
+      <text x="783" y="504" class="mono">uint8_t a</text>
+      <path d="M750 514 h12 v74 h-12 M762 551 h12" class="memory-bracket"/>
+      <text x="783" y="546">Bereits belegt</text><text x="783" y="567" class="diagram-muted">z. B. Laufzeitumgebung</text>
+    </g>
+  </g>
+  <text id="caption" x="560" y="630" text-anchor="middle" class="small diagram-muted">ATmega328P · schematisch, nicht maßstabsgetreu</text>
+  <g id="actions">
+    <g id="io-action" class="diagram-click-bit memory-zoom-action" role="button" tabindex="0" aria-label="I/O Registers vergrößern" aria-expanded="false">
+      <title>I/O Registers vergrößern</title><rect x="380" y="160" width="360" height="150"/>
+    </g>
+    <g id="sram-action" class="diagram-click-bit memory-zoom-action" role="button" tabindex="0" aria-label="SRAM vergrößern" aria-expanded="false">
+      <title>SRAM vergrößern</title><rect x="380" y="310" width="360" height="290"/>
+    </g>
+  </g>
+  <script><![CDATA[
+    (() => {
+      const $ = id => document.getElementById(id);
+      const ns = 'http://www.w3.org/2000/svg';
+      function add(parent, tag, attrs, value) {
+        const node = document.createElementNS(ns, tag);
+        Object.entries(attrs).forEach(([key, val]) => node.setAttribute(key, val));
+        if (value !== undefined) node.textContent = value;
+        parent.appendChild(node);
+        return node;
+      }
+      const rows = [
+        ['0x0100', '…', 'occupied'], ['…', '…', 'occupied'], ['…', '', 'free'],
+        ...Array.from({ length: 5 }, (_, i) => ['0x08F' + i, '', 'free']),
+        ['0x08F5', '01011001', 'variable'], ['0x08F6', '00110100', 'variable'],
+        ['0x08F7', '00010010', 'variable'], ['0x08F8', '00101010', 'variable'],
+        ['0x08F9', '…', 'occupied'], ['…', '…', 'occupied'], ['0x08FF', '…', 'occupied']
+      ];
+      rows.forEach(([address, value, kind], i) => {
+        const y = 200 + i * 26;
+        add($('sram-rows'), 'rect', { x: 380, y, width: 360, height: 26, class: 'memory-byte memory-byte-' + kind });
+        add($('sram-rows'), 'text', { x: 365, y: y + 18, 'text-anchor': 'end', class: 'small mono' }, address);
+        add($('sram-rows'), 'text', { x: 560, y: y + 19, 'text-anchor': 'middle', class: 'label mono' }, value);
+      });
+      for (let i = 0; i < 8; i++) {
+        const x = 823 + i * 35;
+        add($('leds'), 'circle', { cx: x, cy: 323, r: 10, class: i % 2 ? 'debug-led-off' : 'debug-led-on' });
+        add($('leds'), 'text', { x, y: 354, 'text-anchor': 'middle', class: 'small mono' }, 'D' + (7 - i));
+      }
+      const layouts = { overview: [90, 150, 290], io: [38, 454, 38], sram: [38, 38, 454] };
+      const names = ['cpu', 'io', 'sram'];
+      let view = 'overview';
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+      function animate(node, frames) {
+        if (!reduce.matches && node.animate) {
+          node.getAnimations().forEach(a => a.cancel());
+          node.animate(frames, { duration: 380, easing: 'ease-in-out' });
+        }
+      }
+      function show(next) {
+        const old = layouts[view], sizes = layouts[next];
+        let y = 70, oldY = 70;
+        names.forEach((name, i) => {
+          const group = $(name + '-region');
+          const [rect, address, label] = group.children;
+          const h = sizes[i], labelY = next === name ? 27 : h / 2 + 7;
+          group.setAttribute('transform', 'translate(0 ' + y + ')');
+          rect.setAttribute('height', h);
+          label.setAttribute('y', labelY);
+          address.setAttribute('display', next === 'sram' && name === 'sram' ? 'none' : 'inline');
+          animate(group, [{ transform: 'translateY(' + oldY + 'px)' }, { transform: 'translateY(' + y + 'px)' }]);
+          animate(rect, [{ transform: 'scaleY(' + old[i] / h + ')' }, { transform: 'scaleY(1)' }]);
+          if (i) {
+            const action = $(name + '-action'), hit = action.querySelector('rect');
+            hit.setAttribute('y', y);
+            hit.setAttribute('height', next === name ? 38 : h);
+            action.setAttribute('aria-expanded', next === name);
+            const title = (name === 'io' ? 'I/O Registers' : 'SRAM') + (next === name ? ' verkleinern' : ' vergrößern');
+            action.setAttribute('aria-label', title);
+            action.querySelector('title').textContent = title;
+          }
+          y += h; oldY += old[i];
+        });
+        for (const [mode, id] of [['overview', 'overview'], ['io', 'io-detail'], ['sram', 'sram-detail']]) {
+          $(id).setAttribute('display', mode === next ? 'inline' : 'none');
+          if (mode === next) animate($(id), [{ opacity: 0 }, { opacity: 1 }]);
+        }
+        $('last-address').setAttribute('display', next === 'sram' ? 'none' : 'inline');
+        $('caption').textContent = next === 'sram' ? 'Beispielhafte Adressen · freie Bytes sind nicht automatisch null' : 'ATmega328P · schematisch, nicht maßstabsgetreu';
+        view = next;
+      }
+      for (const name of ['io', 'sram']) {
+        const action = $(name + '-action');
+        const toggle = () => show(view === name ? 'overview' : name);
+        action.addEventListener('click', toggle);
+        action.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle(); }
+        });
+      }
+    })();
+  ]]></script>
+</svg>

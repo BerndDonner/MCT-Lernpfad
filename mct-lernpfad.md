@@ -391,6 +391,7 @@ value ^= mask;  //value = value ^ mask;
 
 ## Modell des Microcontrollers
 
+<!-- begin UE:6 del -->
 <object
   data="diagrams/microcontroller-modell.svg"
   type="image/svg+xml"
@@ -398,6 +399,15 @@ value ^= mask;  //value = value ^ mask;
   height="220">
   CPU und Speicher
 </object>
+<!-- add -->
+<object
+  data="diagrams/data-address-space.svg"
+  type="image/svg+xml"
+  width="100%"
+  height="650">
+  CPU und Data Address Space
+</object>
+<!-- end -->
 
 <!-- begin UE:6 add -->
 ## Speicheradressen und direkter Registerzugriff
@@ -419,6 +429,7 @@ Variable in `setup()`; ihre SRAM-Adresse ist beispielhaft.
 </object>
 <!-- end -->
 
+<!-- begin UE:7 add -->
 ## GPIO Pins
 
 <object
