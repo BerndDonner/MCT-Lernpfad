@@ -48,6 +48,20 @@ let sourceMarkdown = "";
 let selectedUE = readUEFromUrl();
 let maxUE = 0;
 
+// Optional names live in the teaching document; UE IDs remain unchanged.
+function parseLessonName(line) {
+  const match = line.match(/^<!--\s*lesson\s+(\d+)\s*:\s*(.*?)\s*-->$/i);
+  return match && match[2] ? [Number(match[1]), match[2]] : null;
+}
+
+function lessonNames(source) {
+  return new Map(source.split(/\r?\n/).map(parseLessonName).filter(Boolean));
+}
+
+function lessonLabel(ue, names) {
+  return ue === 0 ? "Basis" : names.get(ue) || `UE ${ue}`;
+}
+
 function escapeHtml(s) {
   return s.replaceAll("&", "&amp;")
           .replaceAll("<", "&lt;")
@@ -179,6 +193,7 @@ function preprocessForUE(source, ue) {
   for (let index = 0; index < sourceLines.length; ++index) {
     const lineNumber = index + 1;
     const line = sourceLines[index];
+    if (parseLessonName(line)) continue;
     const tag = parseUETag(line);
 
     if (tag?.type === "malformed") {
@@ -713,15 +728,26 @@ function resolveEmbeddedResources(root) {
 }
 
 function updateNavigation() {
-  ueLabel.textContent = selectedUE === 0 ? "Basis" : `UE ${selectedUE}`;
+  const names = lessonNames(sourceMarkdown);
+  const label = ue => lessonLabel(ue, names);
+  const current = document.createElement("span");
+  current.textContent = label(selectedUE);
+  ueLabel.replaceChildren(current);
+  ueLabel.title = current.textContent;
+  // Overlay invisible labels to reserve exactly the widest actual label.
+  for (let ue = 0; ue <= maxUE; ++ue) {
+    const sizer = document.createElement("span");
+    sizer.className = "ue-label-sizer";
+    sizer.setAttribute("aria-hidden", "true");
+    sizer.textContent = label(ue);
+    ueLabel.append(sizer);
+  }
   previousUEButton.disabled = selectedUE <= 0;
   nextUEButton.disabled = selectedUE >= maxUE;
   previousUEButton.title = selectedUE <= 0
-    ? "Bereits in der Basisversion"
-    : selectedUE === 1 ? "Zur Basisversion" : `Zu UE ${selectedUE - 1}`;
+    ? "Bereits in der Basisversion" : `Zu ${label(selectedUE - 1)}`;
   nextUEButton.title = selectedUE >= maxUE
-    ? "Bereits bei der letzten Unterrichtseinheit"
-    : `Zu UE ${selectedUE + 1}`;
+    ? "Bereits bei der letzten Unterrichtseinheit" : `Zu ${label(selectedUE + 1)}`;
 }
 
 function renderStructureError(error) {
@@ -789,7 +815,7 @@ function renderSelectedUE() {
     scheduleUEGutter(content);
     updateNavigation();
     writeUEToUrl(selectedUE);
-    document.title = `MCT-Lernpfad – ${selectedUE === 0 ? "Basis" : `UE ${selectedUE}`}`;
+    document.title = `MCT-Lernpfad – ${lessonLabel(selectedUE, lessonNames(sourceMarkdown))}`;
     statusEl.textContent = documentPath;
   } catch (err) {
     updateNavigation();

@@ -1,3 +1,10 @@
+<!-- lesson 1: 00 – ASCII-Tabelle -->
+<!-- lesson 2: 01 – Joystick -->
+<!-- lesson 3: 02 – Übungen -->
+<!-- lesson 4: 03 – Accelerometer -->
+<!-- lesson 5: 04 – Fehlersuche -->
+<!-- lesson 6: 05 – Registerzugriff -->
+
 # Grundwissen
 
 - Die Ascii-Tabelle (Steuerzeichen, Ziffern, Buchstaben alphabetisch geordent,
@@ -191,6 +198,22 @@ void setup() {                    // setup ist eine Funktion
 }
 ```
 
+<!-- begin UE:6 add -->
+### Parameter, Rückgabewert und lokale Variablen
+
+Parameter werden beim Aufruf initialisiert. `return` liefert einen Wert zurück;
+`void` bedeutet, dass die Funktion keinen Wert zurückgibt. Lokale Variablen
+und Parameter sind nur in ihrem Scope gültig.
+
+<object
+  data="diagrams/debugger-functions.svg"
+  type="image/svg+xml"
+  width="100%"
+  height="540">
+  Function Debugger
+</object>
+<!-- end -->
+
 ## Tabs und Newlines
 
 ```cpp
@@ -209,6 +232,25 @@ for (uint8_t i = 0; i < 10; ++i) { // starte mit..; solange .. mache {..}; pro D
 // Wird erst ausgeführt, wenn die Bedingung false ist.
 Serial.println("Ende der Schleife");
 ```
+
+<!-- begin UE:6 add -->
+## enum und switch-case
+
+`enum` definiert einen eigenen Datentyp mit benannten ganzzahligen Konstanten.
+Ohne explizite Wertzuweisung beginnen die Werte bei 0 und steigen jeweils um 1.
+`: uint8_t` legt den Underlying Type fest.
+
+`switch` springt zum passenden `case` oder zu `default` (optional).
+Ohne `break` läuft die Ausführung im nächsten `case` weiter (Fallthrough).
+
+<object
+  data="diagrams/debugger-switch.svg"
+  type="image/svg+xml"
+  width="100%"
+  height="820">
+  Switch Debugger
+</object>
+<!-- end -->
 
 # C++ auf dem Arduino
 
@@ -368,3 +410,23 @@ value ^= mask;  //value = value ^ mask;
 
 <!-- end -->
 
+
+<!-- begin UE:6 add -->
+## Speicheradressen und direkter Registerzugriff
+
+Jedes Byte im Data Address Space besitzt eine Adresse. Beim ATmega328P umfasst
+dieser Adressraum die CPU-Register, die I/O-Register und 2048 Byte SRAM.
+Mit `_SFR_MEM8(adresse)` kann ein 8-Bit-Register direkt gelesen und beschrieben
+werden.
+
+Im Beispiel sind D0 bis D7 bereits als Outputs konfiguriert. `x` ist eine lokale
+Variable in `setup()`; ihre SRAM-Adresse ist beispielhaft.
+
+<object
+  data="diagrams/debugger-memory.svg"
+  type="image/svg+xml"
+  width="100%"
+  height="700">
+  Memory Debugger
+</object>
+<!-- end -->

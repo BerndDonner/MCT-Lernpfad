@@ -236,3 +236,22 @@ Er betrifft nur die Anzeige, nicht die Markdown- oder SVG-Dateien.
 GTK_THEME=Adwaita:dark nix run
 GTK_THEME=Adwaita nix run
 ```
+
+## Benannte Unterrichtseinheiten
+
+Optionale Metadaten am Anfang der Markdown-Datei, z. B.
+`<!-- lesson 6: 05 – Registerzugriff -->`, ändern nur die Anzeige im Viewer.
+Die numerischen UE-Tags und `?ue=6` bleiben unverändert. Ohne Namen wird wie
+bisher `UE 6` angezeigt. Die Metadaten erscheinen nicht im UE-Export.
+
+## Interaktive Debugger
+
+Die drei SVGs unter `diagrams/debugger-*.svg` verwenden gemeinsam
+`debugger.js` und `diagram-theme.css`. Sie simulieren definierte C++-Ausschnitte
+und keinen allgemeinen C++-Interpreter. Reset stellt den Anfangszustand wieder
+her, Step zurück setzt auch manuelle Speicheränderungen zurück. Im Switch
+lassen sich einzelne Zeilen aus- und einkommentieren; Codeänderungen starten
+die Ausführung neu. Der ZIP-Export enthält statische Momentaufnahmen.
+
+Die reinen Zustandsübergänge lassen sich mit `node --test tests/debugger.test.cjs`
+prüfen (keine zusätzlichen Pakete).

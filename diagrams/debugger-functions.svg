@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="540" viewBox="0 0 1280 540" data-debugger="functions" aria-labelledby="title desc">
+  <title id="title">Funktionen mit Parametern und Rückgabewerten</title>
+  <desc id="desc">Parameter, lokale Variablen und Rückgabewert bei schrittweiser Ausführung.</desc>
+  <style>@import url("diagram-theme.css");</style>
+  <g id="scene"/>
+  <script type="application/ecmascript" href="debugger.js" xlink:href="debugger.js"/>
+</svg>

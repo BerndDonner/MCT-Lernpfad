@@ -224,3 +224,27 @@ text {
 .diagram-mask-or { fill: var(--diagram-mask-or); }
 .diagram-mask-xor { fill: var(--diagram-mask-xor); }
 .diagram-mask-rule { stroke: var(--diagram-border); stroke-width: 2px; }
+
+/* Shared debugger styles: existing palette and hover/focus behavior. */
+.debug-code, .debug-bit, .debug-line-number {
+  font-family: "MCT JetBrains Mono", "JetBrains Mono", monospace;
+}
+.debug-code { font-size: 19px; font-weight: 500; white-space: pre; }
+.debug-selected { font-weight: 700; }
+.debug-bit { font-size: 23px; font-weight: 600; }
+.debug-line-number { font-size: 14px; fill: var(--diagram-muted); }
+.debug-type { fill: var(--diagram-token-type); }
+.debug-num { fill: var(--diagram-token-num); }
+.debug-current { fill: var(--diagram-wrap-bg); stroke: var(--diagram-wrap-border); stroke-width: 1.2px; }
+.debug-error-bg { fill: var(--diagram-mask-or); }
+.debug-error { fill: var(--diagram-negative); font-weight: 700; }
+.debug-warning { fill: var(--diagram-shift); font-weight: 700; }
+.debug-no-hit { pointer-events: none; }
+.debug-disabled { opacity: .35; }
+.debug-disabled > rect { fill: transparent; stroke: transparent; }
+.debug-occupied { fill: var(--diagram-guide); fill-opacity: .42; stroke: var(--diagram-soft-border); }
+.debug-window { fill: var(--diagram-hover-bit); stroke: var(--diagram-primary); stroke-width: 2px; }
+.debug-led-on { fill: var(--diagram-negative); stroke: var(--diagram-negative); }
+.debug-led-off { fill: var(--diagram-muted); fill-opacity: .17; stroke: var(--diagram-soft-border); }
+.debug-scope-cross { fill: none; stroke: var(--diagram-negative); stroke-width: 9px; stroke-linecap: round; pointer-events: none; }
+.debug-flow { fill: none; stroke: var(--diagram-positive); stroke-width: 3px; stroke-linecap: round; }
