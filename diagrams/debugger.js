@@ -19,6 +19,16 @@
     { name: 'OFF', line: 1 }, { name: 'RUNNING', line: 2 },
     { name: 'ERROR', line: 3, explicit: 4 }, { name: 'READY', line: 4 }
   ];
+  function cycleEnumerator(mode, excluded, backwards = false) {
+    const start = enumRows.findIndex(e => e.name === mode);
+    const direction = backwards ? -1 : 1;
+    for (let distance = 1; distance <= enumRows.length; distance++) {
+      const index = (start + direction * distance + enumRows.length) % enumRows.length;
+      const entry = enumRows[index];
+      if (!excluded.has(entry.line)) return entry.name;
+    }
+    return mode;
+  }
   const switchRows = [
     { line: 10, label: 'OFF' }, { line: 11, value: 0 }, { line: 12, stop: true },
     { line: 13, label: 'RUNNING' }, { line: 14, value: 0xAA }, { line: 15, stop: true },
@@ -67,7 +77,7 @@
   }
   // Pure transition functions are also used by the Node tests.
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { memoryStart, memoryStep, analyzeSwitch, switchStep, functionState };
+    module.exports = { memoryStart, memoryStep, analyzeSwitch, switchStep, functionState, cycleEnumerator };
     return;
   }
 
@@ -123,9 +133,28 @@
       pos = m.index + m[0].length;
     }
     el(t, 'tspan', {}, line.slice(pos));
+    return t;
+  }
+  // Place the existing hover/focus target behind exactly the editable token.
+  function codeTokenAction(parent, codeNode, top, rowH, token) {
+    const g = action(parent, 0, top, 0, rowH, token.label, token.activate);
+    g.setAttribute('data-focus', 'code-token-' + token.line);
+    el(g, 'title', {}, token.label);
+    parent.insertBefore(g, codeNode);
+    const hit = g.querySelector('rect');
+    function updateBounds() {
+      if (!g.isConnected) return;
+      const start = codeNode.getStartPositionOfChar(token.start).x;
+      const end = codeNode.getEndPositionOfChar(token.start + token.length - 1).x;
+      hit.setAttribute('x', start - 2);
+      hit.setAttribute('width', end - start + 4);
+    }
+    updateBounds();
+    // The local monospace font can become available after the first render.
+    if (document.fonts?.status === 'loading') document.fonts.ready.then(updateBounds);
   }
   function code(parent, x, y, w, lines, current, options = {}) {
-    const { rowH = 32, excluded = new Set(), editable = new Set(), toggle, errors = [], warnings = [] } = options;
+    const { rowH = 32, excluded = new Set(), editable = new Set(), toggle, errors = [], warnings = [], token } = options;
     panel(parent, x, y, w, 54 + lines.length * rowH, 'C++');
     lines.forEach((line, i) => {
       const top = y + 40 + i * rowH;
@@ -136,7 +165,8 @@
         `${i + 1}: ${excluded.has(i) ? 'Ein' : 'Aus'}kommentieren – ${line.trim()}`, event => toggle(i, event)) : parent;
       if (editable.has(i)) g.setAttribute('data-focus', `line-${i}`);
       text(g, x + 30, top + rowH * .72, String(i + 1), 'debug-line-number debug-no-hit', 'end');
-      codeText(g, x + 45, top + rowH * .72, line, excluded.has(i));
+      const codeNode = codeText(g, x + 45, top + rowH * .72, line, excluded.has(i));
+      if (token?.line === i) codeTokenAction(g, codeNode, top, rowH, token);
       if (error || warning) text(g, x + w - 17, top + rowH * .72, error ? '×' : '!', error ? 'debug-error' : 'debug-warning', 'end');
     });
   }
@@ -275,14 +305,24 @@
         '    case RUNNING:', '        pattern = 0xAA;', '        break;', '    case ERROR:', '        pattern = 0xFF;', '        break;',
         '    default:', '        pattern = 0x81;', '        break;', '}'];
       const toggle = (line, event) => { if (excluded.has(line)) excluded.delete(line); else excluded.add(line); h.reset(initial()); restoreFocus(render, event); };
+      const token = enumRows.some(e => !excluded.has(e.line)) ? {
+        line: 7, start: 'Mode mode = '.length, length: mode.length,
+        label: 'Klick: nächster Enumerator · Shift + Klick: vorheriger Enumerator',
+        activate(event) {
+          const next = cycleEnumerator(mode, excluded, event.shiftKey);
+          if (next === mode) return;
+          mode = next;
+          h.reset(initial());
+          restoreFocus(render, event);
+        }
+      } : undefined;
       code(scene, 40, 68, 640, lines, a.errors.length ? -1 : a.trace[s.pc],
-        { rowH: 27, excluded, editable, toggle, errors: a.errors, warnings: a.warnings });
+        { rowH: 27, excluded, editable, toggle, errors: a.errors, warnings: a.warnings, token });
       panel(scene, 700, 68, 540, 244, 'Mode mode');
       for (const [i, e] of enumRows.entries()) {
         const y = 117 + i * 45, present = e.name in a.values;
-        const g = action(scene, 718, y, 504, 40, `mode = ${e.name}`, event => { mode = e.name; h.reset(initial()); restoreFocus(render, event); }, present);
+        const g = el(scene, 'g', { opacity: present ? 1 : .35 });
         const cls = 'debug-code debug-no-hit' + (mode === e.name ? ' diagram-a debug-selected' : '');
-        g.setAttribute('aria-pressed', mode === e.name);
         text(g, 736, y + 27, e.name, cls);
         text(g, 1202, y + 27, present ? String(a.values[e.name]) : '—', cls, 'end');
       }

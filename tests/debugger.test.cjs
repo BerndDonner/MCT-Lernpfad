@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { memoryStart, memoryStep, analyzeSwitch, switchStep, functionState } = require('../diagrams/debugger.js');
+const { memoryStart, memoryStep, analyzeSwitch, switchStep, functionState, cycleEnumerator } = require('../diagrams/debugger.js');
 
 function run(mode, disabled = []) {
   const a = analyzeSwitch(new Set(disabled), mode);
@@ -54,4 +54,28 @@ test('function parameters exist only during invocation; result only after return
   assert.equal(functionState(3).callee, false);
   assert.equal(functionState(3).result, 30);
   assert.equal(functionState(4).caller, false);
+});
+
+test('enumerator selection cycles in declaration order in both directions', () => {
+  const active = new Set();
+  assert.equal(cycleEnumerator('OFF', active), 'RUNNING');
+  assert.equal(cycleEnumerator('READY', active), 'OFF');
+  assert.equal(cycleEnumerator('OFF', active, true), 'READY');
+  assert.equal(cycleEnumerator('ERROR', active, true), 'RUNNING');
+});
+test('enumerator selection skips excluded entries even if current is excluded', () => {
+  const excluded = new Set([1, 3]);
+  assert.equal(cycleEnumerator('OFF', excluded), 'RUNNING');
+  assert.equal(cycleEnumerator('OFF', excluded, true), 'READY');
+  assert.equal(cycleEnumerator('RUNNING', excluded), 'READY');
+  assert.equal(cycleEnumerator('READY', excluded, true), 'RUNNING');
+});
+test('enumerator selection is stable with one or zero active entries', () => {
+  const one = new Set([1, 2, 4]);
+  assert.equal(cycleEnumerator('OFF', one), 'ERROR');
+  assert.equal(cycleEnumerator('ERROR', one), 'ERROR');
+  assert.equal(cycleEnumerator('ERROR', one, true), 'ERROR');
+  const none = new Set([1, 2, 3, 4]);
+  assert.equal(cycleEnumerator('OFF', none), 'OFF');
+  assert.equal(cycleEnumerator('READY', none, true), 'READY');
 });
