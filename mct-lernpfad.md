@@ -365,7 +365,7 @@ value ^= mask;  //value = value ^ mask;
   type="image/svg+xml"
   width="100%"
   height="760">
-  Left Shift
+  Right Shift (signed)
 </object>
 <!-- end -->
 
@@ -375,7 +375,11 @@ value ^= mask;  //value = value ^ mask;
 ## Grundlagen
 
 - Ein Byte sind 8 Bits
+<!-- begin UE:3 del -->
 - Ein Mikrocontroller arbeitet nur mit Bytes nicht mit Bits
+<!-- add -->
+- Die kleinste einzeln adressierbare Einheit im Datenspeicher des ATmega328P ist das Byte, nicht das Bit. Bei bitweisen logischen Operationen werden stets alle acht Bits eines CPU-Registers gleichzeitig verarbeitet. Die Ausführungszeit ist unabhängig davon, wie viele Bits dabei tatsächlich verändert werden.
+<!-- end -->
 - Im Speicher liegen keine Zahlen, Buchstaben oder Texte, sondern nur Bitmuster
 
 <object

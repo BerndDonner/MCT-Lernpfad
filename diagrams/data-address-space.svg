@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="650" viewBox="0 0 1120 650" aria-labelledby="title desc">
   <title id="title">CPU und Data Address Space des ATmega328P</title>
-  <desc id="desc">CPU-Register, I/O-Register und SRAM. I/O-Register und SRAM lassen sich zur Detailansicht vergrößern.</desc>
+  <desc id="desc">CPU-Register, I/O-Register und SRAM. I/O-Register und SRAM lassen sich zur Detailansicht vergrößern. Die Bits von PORTB und PORTD sind umschaltbar.</desc>
   <style>@import url("diagram-theme.css");</style>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10z" class="marker-standard"/>
     </marker>
+    <clipPath id="sram-table-clip"><rect x="380" y="200" width="360" height="390" class="memory-table-outline" style="fill: black; stroke: none"/></clipPath>
   </defs>
   <rect x="30" y="275" width="170" height="100" class="box"/>
   <text x="115" y="319" text-anchor="middle" class="title">CPU</text>
@@ -23,11 +24,13 @@
       <rect x="380" width="360" height="150" class="memory-region memory-io"/>
       <text x="365" y="19" text-anchor="end" class="small mono">0x0020</text>
       <text x="560" y="82" text-anchor="middle" class="section-title">I/O Registers</text>
+      <text x="722" y="26" text-anchor="end" class="memory-zoom-symbol" aria-hidden="true">+</text>
     </g>
     <g id="sram-region" transform="translate(0 310)">
       <rect x="380" width="360" height="290" class="memory-region memory-sram"/>
       <text x="365" y="19" text-anchor="end" class="small mono">0x0100</text>
       <text x="560" y="152" text-anchor="middle" class="section-title">SRAM</text>
+      <text x="722" y="26" text-anchor="end" class="memory-zoom-symbol" aria-hidden="true">+</text>
     </g>
   </g>
   <text id="last-address" x="365" y="598" text-anchor="end" class="small mono">0x08FF</text>
@@ -38,25 +41,9 @@
   </g>
   <g id="io-detail" display="none">
     <text x="560" y="170" text-anchor="middle" class="small diagram-muted">I/O (0x0020–0x005F)</text>
-    <text x="365" y="222" text-anchor="end" class="small mono">0x0025</text>
-    <rect x="380" y="198" width="360" height="36" class="diagram-surface-white"/>
-    <text x="399" y="222" class="code">00100000</text>
-    <text x="722" y="222" text-anchor="end" class="label-strong mono">PORTB</text>
-    <text x="365" y="326" text-anchor="end" class="small mono">0x002B</text>
-    <rect x="380" y="302" width="360" height="36" class="diagram-surface-white"/>
-    <text x="399" y="326" class="code">10101010</text>
-    <text x="722" y="326" text-anchor="end" class="label-strong mono">PORTD</text>
+    <g id="ports"/>
     <text x="560" y="270" text-anchor="middle" class="label diagram-muted">⋮</text>
     <text x="560" y="387" text-anchor="middle" class="label diagram-muted">⋮</text>
-    <path d="M740 216 H792" class="memory-io-link" marker-end="url(#arrow)"/>
-    <rect x="800" y="180" width="290" height="72" class="panel"/>
-    <circle cx="824" cy="216" r="10" class="debug-led-on"/>
-    <text x="946" y="209" text-anchor="middle" class="label-strong">Onboard-LED</text>
-    <text x="946" y="233" text-anchor="middle" class="small mono">D13 / PB5</text>
-    <path d="M740 320 H792" class="memory-io-link" marker-end="url(#arrow)"/>
-    <rect x="800" y="272" width="290" height="112" class="panel"/>
-    <text x="945" y="296" text-anchor="middle" class="label-strong">LED-Bargraph</text>
-    <g id="leds"/>
     <line x1="380" y1="416" x2="740" y2="416" class="memory-io-link"/>
     <text x="365" y="435" text-anchor="end" class="small mono">0x0060</text>
     <text x="560" y="468" text-anchor="middle" class="label-strong">Extended I/O</text>
@@ -65,6 +52,8 @@
   </g>
   <g id="sram-detail" display="none">
     <text x="560" y="190" text-anchor="middle" class="small diagram-muted">Inhalt (1 Byte)</text>
+    <g id="sram-cells" clip-path="url(#sram-table-clip)"/>
+    <rect x="380" y="200" width="360" height="390" class="memory-table-outline"/>
     <g id="sram-rows"/>
     <g class="small">
       <path d="M750 202 h12 v48 h-12 M762 226 h12" class="memory-bracket"/>
@@ -72,11 +61,11 @@
       <path d="M750 254 h12 v152 h-12 M762 330 h12" class="memory-bracket"/>
       <text x="783" y="336">Freier Bereich</text>
       <path d="M750 410 h12 v22 h-12 M762 421 h12" class="memory-bracket"/>
-      <text x="783" y="426" class="mono">char c</text>
+      <text x="783" y="426" class="mono memory-variable-c">char c</text>
       <path d="M750 436 h12 v48 h-12 M762 460 h12" class="memory-bracket"/>
-      <text x="783" y="465" class="mono">uint16_t b</text>
+      <text x="783" y="465" class="mono memory-variable-b">uint16_t b</text>
       <path d="M750 488 h12 v22 h-12 M762 499 h12" class="memory-bracket"/>
-      <text x="783" y="504" class="mono">uint8_t a</text>
+      <text x="783" y="504" class="mono memory-variable-a">uint8_t a</text>
       <path d="M750 514 h12 v74 h-12 M762 551 h12" class="memory-bracket"/>
       <text x="783" y="546">Bereits belegt</text><text x="783" y="567" class="diagram-muted">z. B. Laufzeitumgebung</text>
     </g>
@@ -104,20 +93,53 @@
       const rows = [
         ['0x0100', '…', 'occupied'], ['…', '…', 'occupied'], ['…', '', 'free'],
         ...Array.from({ length: 5 }, (_, i) => ['0x08F' + i, '', 'free']),
-        ['0x08F5', '01011001', 'variable'], ['0x08F6', '00110100', 'variable'],
-        ['0x08F7', '00010010', 'variable'], ['0x08F8', '00101010', 'variable'],
+        ['0x08F5', '01011001', 'variable', 'c'], ['0x08F6', '00110100', 'variable', 'b'],
+        ['0x08F7', '00010010', 'variable', 'b'], ['0x08F8', '00101010', 'variable', 'a'],
         ['0x08F9', '…', 'occupied'], ['…', '…', 'occupied'], ['0x08FF', '…', 'occupied']
       ];
-      rows.forEach(([address, value, kind], i) => {
+      rows.forEach(([address, value, kind, variable], i) => {
         const y = 200 + i * 26;
-        add($('sram-rows'), 'rect', { x: 380, y, width: 360, height: 26, class: 'memory-byte memory-byte-' + kind });
+        add($('sram-cells'), 'rect', { x: 380, y, width: 360, height: 26, class: 'memory-byte memory-byte-' + kind });
         add($('sram-rows'), 'text', { x: 365, y: y + 18, 'text-anchor': 'end', class: 'small mono' }, address);
-        add($('sram-rows'), 'text', { x: 560, y: y + 19, 'text-anchor': 'middle', class: 'label mono' }, value);
+        add($('sram-rows'), 'text', { x: 560, y: y + 19, 'text-anchor': 'middle', class: 'label mono' + (variable ? ' memory-variable-' + variable : '') }, value);
       });
-      for (let i = 0; i < 8; i++) {
-        const x = 823 + i * 35;
-        add($('leds'), 'circle', { cx: x, cy: 323, r: 10, class: i % 2 ? 'debug-led-off' : 'debug-led-on' });
-        add($('leds'), 'text', { x, y: 354, 'text-anchor': 'middle', class: 'small mono' }, 'D' + (7 - i));
+      // Both ports use the same MSB-to-LSB layout. PB7/PB6 are oscillator pins on the UNO.
+      for (const [port, address, y, initial] of [['B', '0x0025', 216, 0x20], ['D', '0x002B', 320, 0xaa]]) {
+        const group = add($('ports'), 'g', { id: 'port-' + port });
+        add(group, 'text', { x: 365, y: y + 6, 'text-anchor': 'end', class: 'small mono' }, address);
+        add(group, 'rect', { x: 380, y: y - 18, width: 360, height: 36, class: 'diagram-surface-white memory-register' });
+        add(group, 'text', { x: 722, y: y + 6, 'text-anchor': 'end', class: 'label-strong mono' }, 'PORT' + port);
+        add(group, 'path', { d: 'M740 ' + y + ' H792', class: 'memory-io-link', 'marker-end': 'url(#arrow)' });
+        add(group, 'rect', { x: 800, y: y - 36, width: 290, height: 94, class: 'panel' });
+        let value = initial;
+        for (let i = 0; i < 8; i++) {
+          const bit = 7 - i, mask = 1 << bit, pinName = 'P' + port + bit;
+          const available = port === 'D' || bit < 6;
+          const pin = port === 'D' ? bit : bit + 8;
+          const x = 823 + i * 35, bx = 405 + i * 18;
+          const action = add(group, 'g', { id: 'bit-' + pinName, class: 'diagram-click-bit', role: 'button', tabindex: 0, 'aria-label': 'PORT' + port + ' Bit ' + bit });
+          add(action, 'rect', { x: bx - 9, y: y - 15, width: 18, height: 30, rx: 4 });
+          const digit = add(action, 'text', { x: bx, y: y + 6, 'text-anchor': 'middle', class: 'code' });
+          const ledGroup = add(group, 'g', { class: available ? '' : 'memory-pin-unavailable' });
+          if (!available) add(ledGroup, 'title', {}, pinName + ': Oszillator, kein Arduino-Pin');
+          else if (port === 'B' && bit === 5) add(ledGroup, 'title', {}, 'Arduino D13 / Onboard-LED');
+          const led = add(ledGroup, 'circle', { cx: x, cy: y - 14, r: 10 });
+          if (!available) add(ledGroup, 'path', { d: 'M' + (x - 8) + ' ' + (y - 6) + ' l16 -16', class: 'memory-pin-strike' });
+          add(ledGroup, 'text', { x, y: y + 15, 'text-anchor': 'middle', class: 'label mono' }, available ? String(pin) : '–');
+          add(ledGroup, 'text', { x, y: y + 39, 'text-anchor': 'middle', class: 'small mono' }, pinName);
+          function render() {
+            const on = Boolean(value & mask);
+            digit.textContent = on ? '1' : '0';
+            action.setAttribute('aria-pressed', String(on));
+            led.setAttribute('class', available && on ? 'debug-led-on' : 'debug-led-off');
+          }
+          function toggle() { value ^= mask; render(); }
+          action.addEventListener('click', toggle);
+          action.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle(); }
+          });
+          render();
+        }
       }
       const layouts = { overview: [90, 150, 290], io: [38, 454, 38], sram: [38, 38, 454] };
       const names = ['cpu', 'io', 'sram'];
@@ -134,14 +156,15 @@
         let y = 70, oldY = 70;
         names.forEach((name, i) => {
           const group = $(name + '-region');
-          const [rect, address, label] = group.children;
+          const [rect, address, label, symbol] = group.children;
           const h = sizes[i], labelY = next === name ? 27 : h / 2 + 7;
           group.setAttribute('transform', 'translate(0 ' + y + ')');
           rect.setAttribute('height', h);
           label.setAttribute('y', labelY);
           address.setAttribute('display', next === 'sram' && name === 'sram' ? 'none' : 'inline');
           animate(group, [{ transform: 'translateY(' + oldY + 'px)' }, { transform: 'translateY(' + y + 'px)' }]);
-          animate(rect, [{ transform: 'scaleY(' + old[i] / h + ')' }, { transform: 'scaleY(1)' }]);
+          animate(rect, [{ height: old[i] + 'px' }, { height: h + 'px' }]);
+          if (symbol) symbol.textContent = next === name ? '−' : '+';
           if (i) {
             const action = $(name + '-action'), hit = action.querySelector('rect');
             hit.setAttribute('y', y);

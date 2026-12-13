@@ -254,7 +254,7 @@ text {
 .memory-cpu { --memory-color: var(--diagram-muted); }
 .memory-io { --memory-color: var(--diagram-token-char); }
 .memory-sram { --memory-color: var(--diagram-primary); }
-.memory-region { fill: var(--memory-color); fill-opacity: .13; stroke: var(--memory-color); stroke-width: 1.4px; transform-origin: 0 0; }
+.memory-region { fill: var(--memory-color); fill-opacity: .13; stroke: var(--memory-color); stroke-width: 1.4px; }
 .memory-zoom-action:hover > rect, .memory-zoom-action:focus-visible > rect { fill: transparent; }
 .memory-io-link { fill: none; stroke: var(--diagram-token-char); stroke-width: 1.8px; }
 .memory-bracket { fill: none; stroke: var(--diagram-primary); stroke-width: 1.5px; }
@@ -262,3 +262,14 @@ text {
 .memory-byte-free { fill: var(--diagram-card); }
 .memory-byte-occupied { fill: var(--diagram-muted); fill-opacity: .17; }
 .memory-byte-variable { fill: var(--diagram-primary); fill-opacity: .20; }
+
+/* Rounded outlines and text-only variable associations in the memory diagram. */
+.memory-region, .memory-zoom-action > rect, .memory-table-outline { rx: 10px; ry: 10px; }
+.memory-register { rx: 6px; ry: 6px; }
+.memory-table-outline { fill: none; stroke: var(--diagram-soft-border); stroke-width: 1px; }
+.memory-variable-a { fill: var(--diagram-primary); }
+.memory-variable-b { fill: var(--diagram-secondary); }
+.memory-variable-c { fill: var(--diagram-positive); }
+.memory-pin-unavailable { opacity: .45; }
+.memory-pin-strike { stroke: var(--diagram-muted); stroke-width: 1.5px; }
+.memory-zoom-symbol { fill: var(--diagram-muted); font-size: 19px; pointer-events: none; }
