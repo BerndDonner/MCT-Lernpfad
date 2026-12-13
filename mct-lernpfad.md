@@ -44,7 +44,7 @@
 > - arbeiten nur im eigenen Branch und im eigenen Verzeichnis.
 > - am Ende der Stunde einen commit aller Änderungen und ein push
 
-<!-- begin UE:5 add -->
+<!-- begin UE:7 add -->
 ## Worktrees und Commits
 
 <object
@@ -178,7 +178,7 @@ runden Klammer auf.
 
 <!-- begin UE:3 add -->
 Eigene Funktionen können genauso erstellt werden. Damit eigene Funktionen
-ausgeführt werden müssen diese allerding explizit aufgerufen werden.
+ausgeführt werden müssen diese allerdings explizit aufgerufen werden.
 Funktionen sind hervorragend dazu geeignet ein Programm in logische Einheiten
 zu zerlegen.
 <!-- end -->
@@ -200,7 +200,7 @@ void setup() {                    // setup ist eine Funktion
 }
 ```
 
-<!-- begin UE:6 add -->
+<!-- begin UE:5 add -->
 ### Parameter, Rückgabewert und lokale Variablen
 
 Parameter werden beim Aufruf initialisiert. `return` liefert einen Wert zurück;
@@ -359,9 +359,7 @@ value ^= mask;  //value = value ^ mask;
   height="760">
   Right Shift
 </object>
-<!-- end -->
 
-<!-- begin UE:5 add -->
 <object
   data="diagrams/right-shift-signed.svg"
   type="image/svg+xml"
