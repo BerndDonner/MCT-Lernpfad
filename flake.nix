@@ -55,6 +55,23 @@
             '';
           };
 
+          viewerShellTest = nixos-config.lib.mkSmokeTest {
+            inherit pkgs;
+            command = [ "meson" "--version" ];
+          };
+
+          viewerSmokeTest = pkgs.writeShellScript "mct-viewer-smoke-test" ''
+            set -euo pipefail
+
+            echo "MCT-Lernpfad: testing DevShell"
+            ${viewerShellTest.program}
+
+            # Start the real viewer from the checkout, not from inside the
+            # development shell. The viewer reports readiness and quits.
+            echo "MCT-Lernpfad: testing viewer startup and Markdown rendering"
+            exec nix run --no-update-lock-file . -- --smoke-test
+          '';
+
           viewer = pkgs.stdenv.mkDerivation {
             pname = "mct-lernpfad-viewer";
             version = "0.2.0";
@@ -93,6 +110,11 @@
           };
 
           apps = {
+            smoke-test = {
+              type = "app";
+              program = "${viewerSmokeTest}";
+            };
+
             default = {
               type = "app";
               program = "${viewer}/bin/mct-viewer";

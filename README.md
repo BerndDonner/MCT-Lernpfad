@@ -72,6 +72,22 @@ meson compile -C build
 ./build/mct-viewer
 ```
 
+## Smoke-Test
+
+Aus dem Repo-Root im normalen grafischen Desktop:
+
+```bash
+nix run --no-update-lock-file .#smoke-test
+```
+
+Dieser Aufruf startet zuerst die normale DevShell und prüft Meson. Danach
+startet er den regulären Viewer mit `--smoke-test` und dem tatsächlichen
+Lernpfad. GTK4, WebKitGTK und der Markdown-Renderer werden wie beim normalen
+`nix run` verwendet. Bei bestätigtem Rendering beendet sich der Viewer
+automatisch; fehlt die Bestätigung, schlägt der Test nach 30 Sekunden fehl.
+Der Test benötigt eine laufende grafische Sitzung und verändert keine
+Lerninhalte oder vendorten Abhängigkeiten.
+
 ## Aktuelle UE nach VS Code exportieren
 
 Mit **Export ZIP** in der Toolbar wird die *ausgewählte* Unterrichtseinheit

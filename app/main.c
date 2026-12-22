@@ -10,7 +10,13 @@ typedef struct {
   gchar *project_root;
   gchar *document_name;
   gchar *shell_dir;
+  gboolean smoke_test;
+  gboolean smoke_passed;
+  guint smoke_timeout_id;
+  GApplication *application;
 } ViewerState;
+
+#define SMOKE_TIMEOUT_SECONDS 30
 
 static gboolean
 path_is_inside_root(const gchar *root, const gchar *path)
@@ -228,6 +234,39 @@ build_host_bootstrap(const ViewerState *state)
     doc_js, base_js);
 }
 
+// The normal Markdown renderer changes the initial HTML title only after a
+// document has been loaded and rendered successfully (see viewer.js).
+static void
+on_smoke_title(WebKitWebView *web_view, GParamSpec *property, gpointer user_data)
+{
+  (void)property;
+  ViewerState *state = user_data;
+  const gchar *title = webkit_web_view_get_title(web_view);
+
+  if (state->smoke_passed || !title ||
+      !g_str_has_prefix(title, "MCT-Lernpfad – "))
+    return;
+
+  state->smoke_passed = TRUE;
+  if (state->smoke_timeout_id) {
+    g_source_remove(state->smoke_timeout_id);
+    state->smoke_timeout_id = 0;
+  }
+  g_print("Viewer smoke test passed: Markdown rendered.\n");
+  g_application_quit(state->application);
+}
+
+static gboolean
+on_smoke_timeout(gpointer user_data)
+{
+  ViewerState *state = user_data;
+  state->smoke_timeout_id = 0;
+  g_printerr("Viewer smoke test timed out after %d seconds.\n",
+             SMOKE_TIMEOUT_SECONDS);
+  g_application_quit(state->application);
+  return G_SOURCE_REMOVE;
+}
+
 static void
 activate(GtkApplication *app, gpointer user_data)
 {
@@ -329,6 +368,13 @@ activate(GtkApplication *app, gpointer user_data)
     return;
   }
 
+  if (state->smoke_test) {
+    g_signal_connect(web_view, "notify::title",
+                     G_CALLBACK(on_smoke_title), state);
+    state->smoke_timeout_id =
+      g_timeout_add_seconds(SMOKE_TIMEOUT_SECONDS, on_smoke_timeout, state);
+  }
+
   webkit_web_view_load_uri(WEBKIT_WEB_VIEW(web_view), index_uri);
   gtk_window_present(GTK_WINDOW(window));
 }
@@ -352,7 +398,13 @@ find_shell_dir(void)
 static gboolean
 init_state(ViewerState *state, int argc, char **argv)
 {
-  const gchar *document_arg = argc > 1 ? argv[1] : "mct-lernpfad.md";
+  int document_index = 1;
+  if (argc > 1 && g_str_equal(argv[1], "--smoke-test")) {
+    state->smoke_test = TRUE;
+    document_index = 2;
+  }
+  const gchar *document_arg =
+    argc > document_index ? argv[document_index] : "mct-lernpfad.md";
   g_autofree gchar *document_path =
     g_canonicalize_filename(document_arg, NULL);
 
@@ -365,8 +417,13 @@ init_state(ViewerState *state, int argc, char **argv)
   state->document_name = g_path_get_basename(document_path);
 
   // Für den reinen SVG-Test ist keine HTML-/Markdown-Shell erforderlich.
-  if (g_str_has_suffix(state->document_name, ".svg"))
+  if (g_str_has_suffix(state->document_name, ".svg")) {
+    if (state->smoke_test) {
+      g_printerr("--smoke-test requires a Markdown document.\n");
+      return FALSE;
+    }
     return TRUE;
+  }
 
   state->shell_dir = find_shell_dir();
   if (!state->shell_dir) {
@@ -399,10 +456,20 @@ main(int argc, char **argv)
   GtkApplication *app = gtk_application_new(
     "org.meisterk.mct_lernpfad",
     G_APPLICATION_NON_UNIQUE);
+  state.application = G_APPLICATION(app);
   g_signal_connect(app, "activate", G_CALLBACK(activate), &state);
 
   char *app_argv[] = { argv[0], NULL };
   int status = g_application_run(G_APPLICATION(app), 1, app_argv);
+
+  if (state.smoke_timeout_id)
+    g_source_remove(state.smoke_timeout_id);
+  if (state.smoke_test && !state.smoke_passed) {
+    g_printerr("Viewer smoke test failed: Markdown rendering was not confirmed.\n");
+    if (status == EXIT_SUCCESS)
+      status = EXIT_FAILURE;
+  }
+
   g_object_unref(app);
   clear_state(&state);
   return status;
